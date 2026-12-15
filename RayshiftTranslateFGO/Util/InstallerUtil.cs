@@ -11,13 +11,22 @@ namespace RayshiftTranslateFGO.Util
     {
         public static Tuple<string, Color> GenerateStatusString(IDictionary<string, TranslationHandshakeList> translationList)
         {
+            if (translationList == null || translationList.Count == 0)
+            {
+                return new Tuple<string, Color>(AppResources.StatusErrorTryReinstall, Color.Crimson);
+            }
+
             int translatedScripts = 0;
             int missingScripts = 0;
             int notModified = 0;
-            int differentTranslation = 0;
 
             foreach (var item in translationList)
             {
+                if (item.Value == null)
+                {
+                    return new Tuple<string, Color>(AppResources.StatusErrorTryReinstall, Color.Crimson);
+                }
+
                 var status = item.Value.Status;
                 switch (status)
                 {
@@ -47,12 +56,12 @@ namespace RayshiftTranslateFGO.Util
                 return new Tuple<string, Color>(AppResources.StatusInstalled, Color.LimeGreen);
             }
 
-            if (missingScripts == translationList.Count || notModified == translationList.Count || differentTranslation == translationList.Count) // Nothing installed
+            if (missingScripts == translationList.Count || notModified == translationList.Count) // Nothing installed
             {
                 return new Tuple<string, Color>(AppResources.StatusNotInstalled, Color.Crimson);
             }
 
-            if (translatedScripts > 0 && Math.Abs(notModified - translatedScripts) == translationList.Count) // One or more scripts have changed, requiring an update
+            if (translatedScripts > 0 && (notModified > 0 || missingScripts > 0)) // Some translated scripts are stale or missing
             {
                 return new Tuple<string, Color>(AppResources.StatusUpdateRequired, Color.Crimson);
             }
@@ -62,6 +71,8 @@ namespace RayshiftTranslateFGO.Util
 
         public static string PeriodOfTimeOutput(TimeSpan tspan, int level = 0, string ago = " ago")
         {
+            if (level == 0 && tspan <= TimeSpan.Zero) return string.Empty;
+
             string how_long_ago = ago.Trim();
             if (level >= 2) return how_long_ago;
             if (tspan.Days > 1)
