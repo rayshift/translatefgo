@@ -106,10 +106,20 @@ Should you wish to build the android app yourself, please follow these instructi
 Visual Studio 2022 with the Xamarin application framework installed.
 
 #### Linux:
-Linux builds are currently not in use. If you figure out how to build on Linux, please open a PR to this readme!
+Linux builds work, but the projects are classic Xamarin.Android, so you need a Mono/Xamarin toolchain rather than plain `dotnet build`:
+
+- Mono with `msbuild` (the maintainer builds with Mono's MSBuild 16.6.0).
+- A locally built Xamarin.Android from the [upstream instructions](https://github.com/xamarin/xamarin-android/blob/main/Documentation/building/unix/instructions.md). Prebuilt `xamarin-android-oss` artifacts may work, but are unverified. Make sure `msbuild` can find the Xamarin.Android targets (either installed under Mono, or by using `xabuild` from the build tree).
+- The Android SDK and NDK, plus a Java SDK (OpenJDK/Microsoft OpenJDK 11). NDK 21.1.6352462 was used for the current releases.
+- A `google-services.json` at `RayshiftTranslateFGO.Android/google-services.json`. A sample config is linked from [issue #60](https://github.com/rayshift/translatefgo/issues/60).
+- Copy `RayshiftTranslateFGO.Android/SentryKey.example.cs` to `SentryKey.cs` and fill in the keys for a real build. The example leaves them commented out.
+
+See [issue #60](https://github.com/rayshift/translatefgo/issues/60) for the build commands the maintainer uses. The `msbuild` commands below work on Linux once the paths point at your SDK/NDK. The `jarsigner` and `zipalign` steps also apply on Linux (`jarsigner` ships with the JDK, `zipalign` with the Android SDK build tools).
+
+Migrating the projects to .NET for Android would remove the need for classic Xamarin and is tracked in [#86](https://github.com/rayshift/translatefgo/issues/86); that is not required to build the current release.
 
 ### Building
-Add your google services json file to `RayshiftTranslateFGO.Android/google-services.json`.
+Add your google services json file to `RayshiftTranslateFGO.Android/google-services.json`, and copy `RayshiftTranslateFGO.Android/SentryKey.example.cs` to `SentryKey.cs` (fill in the keys for a real build).
 
 You can create a build through Visual Studio with the Build -> Publish feature.
 
