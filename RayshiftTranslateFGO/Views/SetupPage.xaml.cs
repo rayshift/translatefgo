@@ -42,7 +42,10 @@ namespace RayshiftTranslateFGO.Views
                 case "pt-BR":
                     LanguagePtBr.IsChecked = true;
                     break;
+                // The radio button stores "zh-Hans"; older builds saved "zh-CN".
+                // Accept both so the selection is restored (and normalized) either way.
                 case "zh-CN":
+                case "zh-Hans":
                     LanguageSimplifiedChinese.IsChecked = true;
                     break;
             }
